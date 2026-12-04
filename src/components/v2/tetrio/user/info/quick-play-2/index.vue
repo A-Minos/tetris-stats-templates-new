@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import { isNonNullish } from 'remeda';
 import { z } from 'zod';
 import Zenith from '~/types/zenith';
+import { hasZenithRecord } from '~/utils/zenith';
 
 const data = useData(
     z
@@ -19,16 +19,16 @@ const data = useData(
 </script>
 
 <template>
-    <n-flex :wrap="false" v-if="isNonNullish(data.zenith) || isNonNullish(data.zenithex)">
+    <n-flex :wrap="false" v-if="hasZenithRecord(data.zenith) || hasZenithRecord(data.zenithex)">
         <v2-tetrio-user-info-quick-play2-card
-            v-if="isNonNullish(data.zenith)"
+            v-if="hasZenithRecord(data.zenith)"
             :country="data.user.country"
             :week="data.zenith.week"
             :best="data.zenith.best"
             :mods="[]"
         />
         <v2-tetrio-user-info-quick-play2-card
-            v-if="isNonNullish(data.zenithex)"
+            v-if="hasZenithRecord(data.zenithex)"
             :country="data.user.country"
             :week="data.zenithex.week"
             :best="data.zenithex.best"
