@@ -3,7 +3,7 @@ useLang();
 </script>
 
 <template>
-    <div id="content" class="w-fit bg-[#f1f1f1] px-6.25">
+    <div id="content" class="flow-root w-fit bg-[#f1f1f1] px-6.25">
         <div class="mt-5.5">
             <v1-tetrio-info-account-rankings />
         </div>
