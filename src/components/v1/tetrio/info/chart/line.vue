@@ -3,7 +3,6 @@ import { LineChart } from 'echarts/charts';
 import { GridComponent, MarkLineComponent } from 'echarts/components';
 import { use } from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
-import { isNonNullish } from 'remeda';
 import chart from 'vue-echarts';
 import { z } from 'zod';
 import point from '~/assets/images/chart/point.svg';
@@ -25,7 +24,20 @@ const data = useData(
         .readonly(),
 );
 
+const fontReady = ref(false);
+
+onMounted(async () => {
+    // ECharts 按测到的文本宽度摆轴名, 字体没就绪时会量成回退字体的宽度
+    await document.fonts.load('800 15px CabinetGrotesk');
+    fontReady.value = true;
+});
+
 const option = computed(() => {
+    const lastPoint = data.multiplayer.history.data.at(-1);
+    if (!fontReady.value || lastPoint === undefined) {
+        return;
+    }
+
     const interval = 3600 * 24 * 1000;
 
     return {
@@ -182,13 +194,7 @@ const option = computed(() => {
                         [
                             {
                                 xAxis: 'max',
-                                yAxis:
-                                    data.multiplayer.history.data.at(-1)?.score ??
-                                    (() => {
-                                        throw new Error(
-                                            'Multiplayer history is empty, cannot render TR chart line marker.',
-                                        );
-                                    })(),
+                                yAxis: lastPoint.score,
                             },
                             {
                                 xAxis: 'max',
@@ -214,28 +220,6 @@ const option = computed(() => {
     };
 });
 
-const initialized = ref(false);
-
-onMounted(async () => {
-    // ECharts 按测到的文本宽度摆轴名, 字体没就绪时会量成回退字体的宽度
-    await document.fonts.load('800 15px CabinetGrotesk');
-    initialized.value = true;
-});
-
-const valid = computed(() => {
-    if (!initialized.value) {
-        return false;
-    }
-
-    return (
-        isNonNullish(data.multiplayer.history.data) &&
-        isNonNullish(data.multiplayer.history.split_interval) &&
-        isNonNullish(data.multiplayer.history.min_value) &&
-        isNonNullish(data.multiplayer.history.max_value) &&
-        isNonNullish(data.multiplayer.history.offset)
-    );
-});
-
 const icon_image = ref();
 
 onMounted(async () => {
@@ -246,28 +230,24 @@ onMounted(async () => {
 </script>
 
 <template>
-    <template v-if="valid">
-        <div class="relative">
-            <div
-                class="w-143.75 h-68.75 rounded-7.5 bg-gradient-linear bg-gradient-[222deg,#525252_11.97%,#1D1916_89.73%] shadow-[0rem_0.9375rem_1.875rem_0rem_rgba(0,0,0,0.30)]"
-            >
-                <chart :option="option" />
-            </div>
-
-            <div class="absolute top-4.75 left-6">
-                <span class="font-template text-6.25 fw-800 text-[#fafafa]">
-                    {{ $t('common.tetra_rating') }} (TR)
-                </span>
-            </div>
-
-            <div class="absolute top-22.5 left-6.75">
-                <img :alt="data.multiplayer.rank" :src="icon_image" class="size-12.5" />
-            </div>
-
-            <div class="absolute top-35.75 left-6">
-                <span class="font-template text-11.25 fw-800 text-[#fafafa]">{{ data.multiplayer.tr }}</span>
-                <span class="font-template text-7.5 fw-400 text-[#fafafa]">(#{{ data.multiplayer.global_rank }})</span>
-            </div>
+    <div v-if="option" class="relative">
+        <div
+            class="w-143.75 h-68.75 rounded-7.5 bg-gradient-linear bg-gradient-[222deg,#525252_11.97%,#1D1916_89.73%] shadow-[0rem_0.9375rem_1.875rem_0rem_rgba(0,0,0,0.30)]"
+        >
+            <chart :option="option" />
         </div>
-    </template>
+
+        <div class="absolute top-4.75 left-6">
+            <span class="font-template text-6.25 fw-800 text-[#fafafa]"> {{ $t('common.tetra_rating') }} (TR) </span>
+        </div>
+
+        <div class="absolute top-22.5 left-6.75">
+            <img :alt="data.multiplayer.rank" :src="icon_image" class="size-12.5" />
+        </div>
+
+        <div class="absolute top-35.75 left-6">
+            <span class="font-template text-11.25 fw-800 text-[#fafafa]">{{ data.multiplayer.tr }}</span>
+            <span class="font-template text-7.5 fw-400 text-[#fafafa]">(#{{ data.multiplayer.global_rank }})</span>
+        </div>
+    </div>
 </template>
