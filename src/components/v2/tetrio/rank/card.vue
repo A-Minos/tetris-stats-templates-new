@@ -7,13 +7,14 @@ const props = defineProps<{
     readonly name: ValidRank;
 }>();
 
-const icon = asyncComputed(async () => {
+const loadIcon = useRenderTask(async () => {
     return await import(`~/assets/images/rank/${props.name}.svg?url`).then((module) => {
         return module.default;
     });
 });
+const icon = asyncComputed(loadIcon);
 
-const color = asyncComputed(async () => {
+const loadColor = useRenderTask(async () => {
     if (!icon.value) return undefined;
 
     const pixels = await rgbaster(icon.value);
@@ -26,6 +27,7 @@ const color = asyncComputed(async () => {
     const [r, g, b] = colorStr.split(',').map((v) => v.trim());
     return `rgba(${r}, ${g}, ${b}, 0.5)`;
 });
+const color = asyncComputed(loadColor);
 </script>
 
 <template>

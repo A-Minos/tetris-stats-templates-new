@@ -18,7 +18,7 @@ const props = defineProps<{
     readonly mods: string[];
 }>();
 
-const mod_icons = asyncComputed(async () => {
+const loadModIcons = useRenderTask(async () => {
     return await Promise.all(
         props.mods.map(async (mod) => {
             return await import(`~/assets/images/mods/${mod}.webp?url`).then((module) => {
@@ -26,7 +26,8 @@ const mod_icons = asyncComputed(async () => {
             });
         }),
     );
-}, []);
+});
+const mod_icons = asyncComputed(loadModIcons, []);
 
 const record = computed(() => {
     if (isNonNullish(props.week)) {

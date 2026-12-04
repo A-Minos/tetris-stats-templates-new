@@ -16,6 +16,8 @@ onMounted(() => {
     const element = container.value!;
     const chart = new Chart({
         container: element,
+        width: element.clientWidth,
+        height: element.clientHeight,
         theme: 'dark',
     });
 
@@ -59,12 +61,17 @@ onMounted(() => {
     };
 
     setOptions();
+    const render = useRenderTask(() => chart.render());
+    render();
     // 常驻页面里只跟踪当前容器，避免 G2 的延迟 resize 在图表卸载后重新渲染。
-    useResizeObserver(element, () => chart.changeSize(element.clientWidth, element.clientHeight));
+    useResizeObserver(
+        element,
+        useRenderTask(() => chart.changeSize(element.clientWidth, element.clientHeight)),
+    );
 
     watch(locale, () => {
         setOptions();
-        chart.render();
+        return render();
     });
 
     onBeforeUnmount(() => chart.destroy());

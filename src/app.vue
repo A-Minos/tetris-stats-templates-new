@@ -1,29 +1,15 @@
 <script setup lang="ts">
-const renderKey = ref(0);
-
-onMounted(() => {
-    window.__TETRIS_RENDER__ = async (data) => {
-        window.__DATA__ = data;
-        renderKey.value++;
-        await nextTick();
-    };
-});
-
-onErrorCaptured((error) => {
-    if (renderKey.value > 0) {
-        showError(error);
-        return false;
-    }
-});
-
-onBeforeUnmount(() => {
-    delete window.__TETRIS_RENDER__;
-});
+const renderShell = location.pathname.endsWith('/render.html');
 </script>
 
 <template>
     <NuxtLayout>
         <NuxtLoadingIndicator />
-        <NuxtPage :key="renderKey" />
+        <NuxtPage v-if="renderShell" v-slot="{ Component, route }" :page-key="(route) => route.fullPath">
+            <RenderRequest :hash="`#${route.fullPath}`" :digest="route.query.data">
+                <component :is="Component" />
+            </RenderRequest>
+        </NuxtPage>
+        <NuxtPage v-else />
     </NuxtLayout>
 </template>

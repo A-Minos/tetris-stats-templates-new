@@ -25,6 +25,7 @@ const data = useData(
 );
 
 const fontReady = ref(false);
+const chartFinished = useChartFinished(data.multiplayer.history.data.length > 0);
 
 onMounted(async () => {
     // ECharts 按测到的文本宽度摆轴名, 字体没就绪时会量成回退字体的宽度
@@ -222,11 +223,11 @@ const option = computed(() => {
 
 const icon_image = ref();
 
-onMounted(async () => {
-    icon_image.value = await import(`~/assets/images/rank/${data.multiplayer.rank}.svg?url`).then((module) => {
-        return module.default;
-    });
+const loadRankIcon = useRenderTask(async () => {
+    const { default: url } = await import(`~/assets/images/rank/${data.multiplayer.rank}.svg?url`);
+    icon_image.value = url;
 });
+onMounted(loadRankIcon);
 </script>
 
 <template>
@@ -234,7 +235,7 @@ onMounted(async () => {
         <div
             class="w-143.75 h-68.75 rounded-7.5 bg-gradient-linear bg-gradient-[222deg,#525252_11.97%,#1D1916_89.73%] shadow-[0rem_0.9375rem_1.875rem_0rem_rgba(0,0,0,0.30)]"
         >
-            <chart :option="option" />
+            <chart :option="option" @finished="chartFinished" />
         </div>
 
         <div class="absolute top-4.75 left-6">
