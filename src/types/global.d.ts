@@ -11,5 +11,6 @@ declare module '@vue/runtime-core' {
 declare global {
     interface Window {
         __DATA__: string;
+        __TETRIS_RENDER__?: (data: string) => Promise<void>;
     }
 }
