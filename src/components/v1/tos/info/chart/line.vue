@@ -24,6 +24,7 @@ const data = useData(
 );
 
 const fontReady = ref(false);
+const chartFinished = useChartFinished(data.multiplayer.history.data.length > 0);
 
 onMounted(async () => {
     // ECharts 按测到的文本宽度摆轴名, 字体没就绪时会量成回退字体的宽度
@@ -255,7 +256,7 @@ const option = computed(() => {
                 box-shadow: 0 0.9375rem 1.875rem 0 #0000004d;
             "
         >
-            <chart :option="option" />
+            <chart :option="option" @finished="chartFinished" />
         </div>
         <div class="absolute top-4.75 left-6">
             <span class="font-template text-6.25 fw-800 text-[#fafafa]">{{ $t('common.rating') }}</span>

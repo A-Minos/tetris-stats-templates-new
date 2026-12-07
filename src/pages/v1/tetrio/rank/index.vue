@@ -106,7 +106,7 @@ const colorMappings: Record<
     },
 };
 
-const rankImageMap = asyncComputed(async () => {
+const loadRankImages = useRenderTask(async () => {
     return Object.fromEntries(
         await Promise.all(
             Object.keys(data.items).map(async (rank) => {
@@ -121,13 +121,14 @@ const rankImageMap = asyncComputed(async () => {
             }),
         ),
     );
-}, {});
+});
+const rankImageMap = asyncComputed(loadRankImages, {});
 
 useLang();
 </script>
 
 <template>
-    <div id="content" class="w-fit p-6.25 bg-[#f1f1f1]">
+    <div id="content" class="v1 w-fit p-6.25 bg-[#f1f1f1]">
         <span class="font-template text-8.75 font-black">{{ $t('common.rankings') }}</span>
 
         <div class="flex flex-col gap-2.5">

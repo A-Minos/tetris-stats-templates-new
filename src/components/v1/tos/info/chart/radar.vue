@@ -130,6 +130,7 @@ const option = computed<ChartOption>(() => {
 });
 
 const initialized = ref(false);
+const chartFinished = useChartFinished(true);
 
 onMounted(async () => {
     // ECharts 按测到的文本宽度摆轴名, 字体没就绪时会量成回退字体的宽度
@@ -165,7 +166,7 @@ const valid = computed(() => {
                 filter: drop-shadow(0 0 1.9375rem #fafafa66);
             "
         >
-            <chart :option="option" />
+            <chart :option="option" @finished="chartFinished" />
         </div>
     </template>
 </template>

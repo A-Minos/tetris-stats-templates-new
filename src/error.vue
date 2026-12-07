@@ -69,7 +69,7 @@ const props = defineProps<{
 useLang();
 const { t } = useI18n();
 
-const route = useRoute();
+const { currentRoute: route } = useRouter();
 
 const zodDebug = computed((): ZodDebugData | null => {
     const direct = props.error?.data;
@@ -231,6 +231,19 @@ watch(
     },
     { immediate: true },
 );
+
+if (location.pathname.endsWith('/render.html')) {
+    const markRendered = useRenderMarker(`#${route.value.fullPath}`);
+    onMounted(() => {
+        watch(
+            () => snippet.loading,
+            (loading) => {
+                if (!loading) markRendered();
+            },
+            { immediate: true, flush: 'post' },
+        );
+    });
+}
 
 function parseStack(stack: string): StackFrame[] {
     if (!stack) {

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { Chart } from '@antv/g2';
-import { tryOnMounted } from '@vueuse/core';
+import { useResizeObserver } from '@vueuse/core';
 import type { historyData } from '~/types/history-data';
 
 const { locale, t } = useI18n();
@@ -12,10 +12,12 @@ const props = defineProps<{
 
 const container = ref<HTMLElement>();
 
-tryOnMounted(() => {
+onMounted(() => {
+    const element = container.value!;
     const chart = new Chart({
-        container: container.value,
-        autoFit: true,
+        container: element,
+        width: element.clientWidth,
+        height: element.clientHeight,
         theme: 'dark',
     });
 
@@ -59,14 +61,20 @@ tryOnMounted(() => {
     };
 
     setOptions();
-    setTimeout(() => {
-        chart.render();
-    }, 0);
+    const render = useRenderTask(() => chart.render());
+    render();
+    // 常驻页面里只跟踪当前容器，避免 G2 的延迟 resize 在图表卸载后重新渲染。
+    useResizeObserver(
+        element,
+        useRenderTask(() => chart.changeSize(element.clientWidth, element.clientHeight)),
+    );
 
     watch(locale, () => {
         setOptions();
-        chart.render();
+        return render();
     });
+
+    onBeforeUnmount(() => chart.destroy());
 });
 </script>
 

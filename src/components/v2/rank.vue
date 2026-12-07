@@ -7,11 +7,11 @@ const props = defineProps<{
 
 const rank_icon = ref();
 
-onMounted(async () => {
-    rank_icon.value = await import(`~/assets/images/rank/${props.rank}.svg?url`).then((module) => {
-        return module.default;
-    });
+const loadRankIcon = useRenderTask(async () => {
+    const { default: url } = await import(`~/assets/images/rank/${props.rank}.svg?url`);
+    rank_icon.value = url;
 });
+onMounted(loadRankIcon);
 </script>
 
 <template>

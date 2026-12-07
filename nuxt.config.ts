@@ -1,4 +1,5 @@
 import { existsSync, readdirSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import type { NuxtPage } from '@nuxt/schema';
 import Languages, { languageNames } from './src/constants/enum/languages';
@@ -84,18 +85,20 @@ export default defineNuxtConfig({
     },
 
     app: {
-        head: {
-            script:
-                process.env.NODE_ENV === 'production'
-                    ? [
-                          {
-                              innerHTML: 'window.__DATA__ = {{ data | tojson }};',
-                              type: 'text/javascript',
-                          },
-                      ]
-                    : [],
-        },
         cdnURL: './',
+    },
+
+    nitro: {
+        hooks: {
+            async 'prerender:generate'(route, nitro) {
+                if (route.route !== '/index.html' || !route.contents) return;
+                await writeFile(join(nitro.options.output.publicDir, 'render.html'), route.contents);
+                route.contents = route.contents.replace(
+                    '<head>',
+                    '<head><script>window.__DATA__ = {{ data | tojson }};</script>',
+                );
+            },
+        },
     },
 
     router: {
