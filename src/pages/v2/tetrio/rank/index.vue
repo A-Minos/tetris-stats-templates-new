@@ -29,11 +29,22 @@ useLang();
     <v2-layout content_class="max-w-320">
         <template v-for="(rank, name) in data.items">
             <v2-tetrio-rank-card v-if="rank" :name="name" size="small">
-                <n-flex justify="space-between">
-                    <v2-tetrio-rank-info :name="name" :require_tr="rank.require_tr" :trending="rank.trending" />
-                    <v2-tetrio-rank-statistic :average_data="rank.average_data" />
-                    <v2-tetrio-rank-players :value="rank.players" />
-                </n-flex>
+                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,20rem)_minmax(0,1fr)] gap-3 max-[42rem]:grid-cols-2">
+                    <v2-tetrio-rank-info
+                        class="self-center"
+                        :name="name"
+                        :require_tr="rank.require_tr"
+                        :trending="rank.trending"
+                    />
+                    <v2-tetrio-rank-statistic
+                        class="max-[42rem]:(col-start-1 col-end-3 row-start-2 w-full max-w-80 justify-self-center)"
+                        :average_data="rank.average_data"
+                    />
+                    <v2-tetrio-rank-players
+                        class="text-end max-[42rem]:(col-start-2 row-start-1)"
+                        :value="rank.players"
+                    />
+                </div>
             </v2-tetrio-rank-card>
         </template>
 
