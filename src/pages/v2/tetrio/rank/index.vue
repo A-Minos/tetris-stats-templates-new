@@ -29,11 +29,16 @@ useLang();
     <v2-layout content_class="max-w-320">
         <template v-for="(rank, name) in data.items">
             <v2-tetrio-rank-card v-if="rank" :name="name" size="small">
-                <n-flex justify="space-between">
-                    <v2-tetrio-rank-info :name="name" :require_tr="rank.require_tr" :trending="rank.trending" />
-                    <v2-tetrio-rank-statistic :average_data="rank.average_data" />
-                    <v2-tetrio-rank-players :value="rank.players" />
-                </n-flex>
+                <div class="rank-row">
+                    <v2-tetrio-rank-info
+                        class="rank-info"
+                        :name="name"
+                        :require_tr="rank.require_tr"
+                        :trending="rank.trending"
+                    />
+                    <v2-tetrio-rank-statistic class="rank-statistics" :average_data="rank.average_data" />
+                    <v2-tetrio-rank-players class="rank-players" :value="rank.players" />
+                </div>
             </v2-tetrio-rank-card>
         </template>
 
@@ -51,4 +56,41 @@ useLang();
 
 <style lang="scss">
 @use '~/styles/v2';
+</style>
+
+<style scoped>
+.rank-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) minmax(0, 1fr);
+    grid-template-areas: 'info statistics players';
+    gap: 0.75rem;
+}
+
+.rank-info {
+    grid-area: info;
+    align-self: center;
+}
+
+.rank-statistics {
+    grid-area: statistics;
+}
+
+.rank-players {
+    grid-area: players;
+    text-align: end;
+}
+
+@media (max-width: 42rem) {
+    .rank-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            'info players'
+            'statistics statistics';
+    }
+
+    .rank-statistics {
+        width: min(100%, 20rem);
+        justify-self: center;
+    }
+}
 </style>
